@@ -22,8 +22,8 @@ public class SecureStoreService {
     public UserCredential getUserCredential(String alias) throws SecureStoreException {
         UserCredential credential = credentials.get(alias);
         if (credential == null) {
-            throw new SecureStoreException("Kein Credential mit Alias '" + alias
-                    + "' in der Testkonfiguration hinterlegt (Abschnitt \"credentials\").");
+            throw new SecureStoreException("No credential with alias '" + alias
+                    + "' in the test case (Credentials tab or \"credentials\" in config.json).");
         }
         return credential;
     }

@@ -5,7 +5,11 @@ The default example bundled with the tool (`scripts/OrderToXml.groovy` +
 generic — good for a first look at the tool itself, not for CPI Groovy
 patterns beyond the basics.
 
-This folder holds a second, larger example that's actually representative of
+Two short ones each show a single feature: `RecipientLookup.groovy` with
+`config-value-mapping.json` (value mapping) and `BasicAuthHeader.groovy` with
+`config-credentials.json` (credentials).
+
+This folder also holds a larger example that's actually representative of
 real CPI work: a SuccessFactors `PerPerson` OData response transformed into a
 flat XML export, picking the currently valid employment out of several
 overlapping time slices. It demonstrates patterns a minimal example can't:

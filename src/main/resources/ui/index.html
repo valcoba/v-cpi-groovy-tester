@@ -60,7 +60,7 @@
   button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
   button.primary:disabled { opacity: .55; cursor: default; }
   button.icon { padding: 5px 9px; }
-  input[type=text] {
+  input[type=text], input[type=password] {
     font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     padding: 5px 7px; border: 1px solid var(--border); border-radius: 5px;
     background: var(--panel); color: var(--text); min-width: 60px;
@@ -346,6 +346,7 @@
           <div class="tab active" data-tab="body" data-i18n="tab.input">Input</div>
           <div class="tab" data-tab="headers"><span data-i18n="tab.headers">Headers</span> <span class="badge" id="cntHeaders">0</span></div>
           <div class="tab" data-tab="props"><span data-i18n="tab.properties">Properties</span> <span class="badge" id="cntProps">0</span></div>
+          <div class="tab" data-tab="creds"><span data-i18n="tab.credentials">Credentials</span> <span class="badge" id="cntCreds">0</span></div>
           <div class="tab" data-tab="vmap"><span data-i18n="tab.valueMappings">Value mappings</span> <span class="badge" id="cntVmap">0</span></div>
         </div>
         <div class="grow"></div>
@@ -363,6 +364,11 @@
           <button class="add" data-add="props" data-i18n="action.addProperty">+ Property</button></div>
         <div class="hint" data-i18n="hint.properties">Common CPI properties (examples): debugLoggingEnabled, processDebugLog. Add whatever your script expects.</div>
       </div>
+      <div class="body" data-body="creds">
+        <div class="kv"><table id="tblCreds"></table>
+          <button class="add" id="btnAddCred" data-i18n="action.addCredential">+ Credential</button></div>
+        <div class="hint" data-i18n="hint.credentials">Returned by SecureStoreService.getUserCredential(alias). Use invented values: the password is not stored and is gone after a reload.</div>
+      </div>
       <div class="body" data-body="vmap">
         <textarea id="vmapIn" spellcheck="false" placeholder="Alerting|InterfaceId,Alerting|Recipient&#10;IF-0042,team-finance@example.com"></textarea>
         <div class="hint" data-i18n="hint.valueMappings">Same CSV format the Integration Suite imports: Agency|Identifier per column, one row per entry. Separate several tables with an empty line.</div>
@@ -376,6 +382,7 @@
         <div class="tabs" data-group="out">
           <div class="tab active" data-tab="output" data-i18n="tab.output">Output</div>
           <div class="tab" data-tab="console" data-i18n="tab.console">Console</div>
+          <div class="tab" data-tab="rheaders"><span data-i18n="tab.resultHeaders">Result headers</span> <span class="badge" id="cntRHeaders">0</span></div>
           <div class="tab" data-tab="rprops"><span data-i18n="tab.resultProps">Result props</span> <span class="badge" id="cntRProps">0</span></div>
           <div class="tab" data-tab="attach"><span data-i18n="tab.attachments">Attachments</span> <span class="badge" id="cntAttach">0</span></div>
           <div class="tab" data-tab="trace"><span data-i18n="tab.trace">Trace</span> <span class="badge" id="cntTrace">0</span></div>
@@ -388,6 +395,7 @@
       </div>
       <div class="body active" data-body="output"><pre class="out" id="output"></pre></div>
       <div class="body" data-body="console"><pre class="out" id="console"></pre></div>
+      <div class="body" data-body="rheaders"><div class="scroll" id="rheaders"></div></div>
       <div class="body" data-body="rprops"><div class="scroll" id="rprops"></div></div>
       <div class="body" data-body="attach"><div class="scroll" id="attachments"></div></div>
       <div class="body" data-body="trace">
@@ -489,12 +497,19 @@ const I18N = {
     'tab.input': 'Input',
     'tab.headers': 'Headers',
     'tab.properties': 'Properties',
+    'tab.credentials': 'Credentials',
+    'cred.alias': 'Alias',
+    'cred.user': 'User',
+    'cred.password': 'Password',
+    'action.addCredential': '+ Credential',
     'tab.valueMappings': 'Value Mappings',
     'tab.output': 'Output',
     'tab.console': 'Console',
+    'tab.resultHeaders': 'Result headers',
     'tab.resultProps': 'Result props',
     'tab.attachments': 'Attachments',
     'gutter.title': 'Drag to resize, double-click to reset',
+    'hint.credentials': 'Returned by SecureStoreService.getUserCredential(alias). Use invented values: the password is not stored and is gone after a reload.',
     'hint.valueMappings': 'Same CSV format the Integration Suite imports: Agency|Identifier per column, one row per entry. Separate several tables with an empty line.',
     'hint.properties': 'Common CPI properties (examples): debugLoggingEnabled, processDebugLog. Add whatever your script expects.',
     'header.trace': 'Trace',
@@ -539,6 +554,7 @@ const I18N = {
     'lint.forbiddenExit': 'System.exit would take down the whole runtime, not just this script.',
     'lint.fileAccess': 'CPI has no file system – java.io.File will not work on the tenant.',
     'lint.emptyCatch': 'Empty catch block – the error vanishes without a trace.',
+    'lint.systemClassV2': 'The tenant rejects the class System in Script Version 2.x. Use "\\n" instead of System.lineSeparator() and java.time.Instant instead of System.currentTimeMillis().',
     'lint.printlnUsage': 'println only reaches the console ({0}×). Nobody sees it on the tenant – log via messageLogFactory or a property.',
     'status.running': 'running …',
     'status.noPath': 'No path given.',
@@ -619,7 +635,7 @@ const I18N = {
         <li><code>com.sap.gateway.ip.core.customdev.util.Message</code> – Script Version 1.x</li>
         <li><code>com.sap.it.script.v2.api.Message</code> – Script Version 2.x (Groovy 4)</li>
         <li><code>MessageLog</code> / <code>messageLogFactory</code> – attachments, custom header properties</li>
-        <li><code>SecureStoreService</code> – credentials come from the config's <code>credentials</code> section</li>
+        <li><code>SecureStoreService</code> – credentials come from the Credentials tab or the config's <code>credentials</code> section</li>
         <li><code>ValueMappingApi</code> – values come from the Value mappings tab or the config's <code>valueMappings</code> files</li>
       </ul>
       <p>The runner detects which Message class a script expects from the signature of its entry
@@ -697,12 +713,19 @@ const I18N = {
     'tab.input': 'Input',
     'tab.headers': 'Header',
     'tab.properties': 'Properties',
+    'tab.credentials': 'Credentials',
+    'cred.alias': 'Alias',
+    'cred.user': 'Benutzer',
+    'cred.password': 'Passwort',
+    'action.addCredential': '+ Credential',
     'tab.valueMappings': 'Value Mappings',
     'tab.output': 'Output',
     'tab.console': 'Console',
+    'tab.resultHeaders': 'Ergebnis-Header',
     'tab.resultProps': 'Ergebnis-Props',
     'tab.attachments': 'Attachments',
     'gutter.title': 'Ziehen zum Verschieben, Doppelklick setzt zurück',
+    'hint.credentials': 'Liefert SecureStoreService.getUserCredential(alias) zurück. Bitte erfundene Werte verwenden: Das Passwort wird nicht gespeichert und ist nach dem Neuladen weg.',
     'hint.valueMappings': 'Dasselbe CSV-Format, das die Integration Suite importiert: pro Spalte Agency|Identifier, pro Eintrag eine Zeile. Mehrere Tabellen durch eine Leerzeile trennen.',
     'hint.properties': 'Häufige CPI-Properties (Beispiele): debugLoggingEnabled, processDebugLog. Ergänze, was dein Script erwartet.',
     'header.trace': 'Trace',
@@ -745,6 +768,7 @@ const I18N = {
     'lint.forbiddenExit': 'System.exit würde die gesamte Laufzeitumgebung beenden, nicht nur dieses Script.',
     'lint.fileAccess': 'CPI hat kein Dateisystem – java.io.File funktioniert auf dem Tenant nicht.',
     'lint.emptyCatch': 'Leerer catch-Block – der Fehler verschwindet spurlos.',
+    'lint.systemClassV2': 'Der Tenant lehnt die Klasse System in Script Version 2.x ab. Statt System.lineSeparator() geht "\\n", statt System.currentTimeMillis() java.time.Instant.',
     'lint.printlnUsage': 'println landet nur auf der Konsole ({0}×). Auf dem Tenant sieht das niemand – besser über messageLogFactory oder eine Property loggen.',
     'status.running': 'läuft …',
     'status.noPath': 'Kein Pfad angegeben.',
@@ -826,7 +850,7 @@ const I18N = {
         <li><code>com.sap.gateway.ip.core.customdev.util.Message</code> – Script Version 1.x</li>
         <li><code>com.sap.it.script.v2.api.Message</code> – Script Version 2.x (Groovy 4)</li>
         <li><code>MessageLog</code> / <code>messageLogFactory</code> – Attachments, Custom-Header-Properties</li>
-        <li><code>SecureStoreService</code> – Credentials kommen aus dem Abschnitt <code>credentials</code> der Config</li>
+        <li><code>SecureStoreService</code> – Credentials kommen aus dem Tab Credentials oder dem Abschnitt <code>credentials</code> der Config</li>
         <li><code>ValueMappingApi</code> – Werte kommen aus dem Tab Value Mappings oder den Dateien unter <code>valueMappings</code> in der Config</li>
       </ul>
       <p>Der Runner erkennt anhand der Signatur der Einstiegsmethode, welche Message-Klasse ein
@@ -965,6 +989,42 @@ document.querySelectorAll('.tabs').forEach(group => {
 /* ---------- Key/value editors ---------- */
 const kv = { headers: [], props: [] };
 
+/* Credentials: alias and user are remembered, the password deliberately is not -
+   localStorage is plain text and outlives the test. */
+let creds = [];
+
+function renderCreds() {
+  const table = $('tblCreds');
+  table.innerHTML = '';
+  creds.forEach((row, index) => {
+    const tr = document.createElement('tr');
+    [['alias', 'text', 'cred.alias'], ['user', 'text', 'cred.user'], ['password', 'password', 'cred.password']]
+      .forEach(([key, type, label]) => {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = type; input.value = row[key] || ''; input.placeholder = t(label);
+        input.setAttribute('aria-label', t(label));
+        input.autocomplete = type === 'password' ? 'new-password' : 'off';
+        input.oninput = () => { row[key] = input.value; save(); updateCounts(); };
+        td.appendChild(input); tr.appendChild(td);
+      });
+    const tdX = document.createElement('td'); tdX.className = 'x';
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '×'; del.title = t('action.removeRow');
+    del.onclick = () => { creds.splice(index, 1); renderCreds(); save(); updateCounts(); };
+    tdX.appendChild(del); tr.appendChild(tdX);
+    table.appendChild(tr);
+  });
+}
+
+$('btnAddCred').onclick = () => { creds.push({ alias: '', user: '', password: '' }); renderCreds(); updateCounts(); };
+
+function credsToObject() {
+  const out = {};
+  creds.forEach(c => { if (c.alias.trim() !== '') out[c.alias.trim()] = { user: c.user, password: c.password }; });
+  return out;
+}
+
 function renderKv(which) {
   const table = which === 'headers' ? $('tblHeaders') : $('tblProps');
   table.innerHTML = '';
@@ -986,7 +1046,7 @@ function renderKv(which) {
   });
 }
 
-document.querySelectorAll('button.add').forEach(button => {
+document.querySelectorAll('button.add[data-add]').forEach(button => {
   button.onclick = () => {
     kv[button.dataset.add].push({ k: '', v: '' });
     renderKv(button.dataset.add);
@@ -1003,6 +1063,7 @@ function kvToObject(which) {
 function updateCounts() {
   $('cntHeaders').textContent = Object.keys(kvToObject('headers')).length;
   $('cntProps').textContent = Object.keys(kvToObject('props')).length;
+  $('cntCreds').textContent = Object.keys(credsToObject()).length;
   $('cntVmap').textContent = $('vmapIn').value.split('\n').filter(l => l.trim() && !/^[^,]+\|[^,]+,.*\|/.test(l)).length;
   /* A header/property that just appeared or vanished changes what the
      inspector considers "set in the test case". */
@@ -1015,7 +1076,7 @@ function save() {
     script: getScript(), scriptPath: $('scriptPath').value,
     body: $('bodyIn').value, bodyPath: $('bodyPath').value, outPath: $('outPath').value,
     entryMethod: $('entryMethod').value, messageLogEnabled: $('messageLogEnabled').checked,
-    headers: kv.headers, props: kv.props, valueMappings: $('vmapIn').value, prettyOn: prettyOn
+    headers: kv.headers, props: kv.props, creds: creds.map(c => ({ alias: c.alias, user: c.user })), valueMappings: $('vmapIn').value, prettyOn: prettyOn
   }));
 }
 
@@ -1039,7 +1100,9 @@ function restore() {
     { k: 'debugLoggingEnabled', v: 'false' },
     { k: 'currency', v: 'EUR' }
   ];
-  renderKv('headers'); renderKv('props'); updateCounts();
+  creds = (Array.isArray(state.creds) ? state.creds : [])
+    .map(c => ({ alias: c.alias || '', user: c.user || '', password: '' }));
+  renderKv('headers'); renderKv('props'); renderCreds(); updateCounts();
 }
 
 ['scriptPath', 'bodyIn', 'bodyPath', 'outPath', 'entryMethod'].forEach(id =>
@@ -1374,6 +1437,10 @@ function activeResultText() {
   const active = document.querySelector('.tabs[data-group="out"] .tab.active');
   const tab = active ? active.dataset.tab : 'output';
   if (tab === 'console') return { label: t('tab.console'), text: $('console').textContent };
+  if (tab === 'rheaders') {
+    const entries = Object.entries((lastResult && lastResult.headers) || {});
+    return { label: t('tab.resultHeaders'), text: entries.map(([k, v]) => k + ':\n' + v).join('\n\n') };
+  }
   if (tab === 'rprops') {
     const entries = Object.entries((lastResult && lastResult.properties) || {});
     return { label: t('tab.resultProps'), text: entries.map(([k, v]) => k + ':\n' + v).join('\n\n') };
@@ -1412,6 +1479,7 @@ async function run(withTrace) {
     messageLogEnabled: $('messageLogEnabled').checked,
     headers: kvToObject('headers'),
     properties: kvToObject('props'),
+    credentials: credsToObject(),
     valueMappings: $('vmapIn').value,
     trace: withTrace === true
   };
@@ -1449,22 +1517,9 @@ async function run(withTrace) {
     setStatus(t('status.ok', result.durationMs, (result.body || '').length), 'ok');
   }
 
-  /* Result properties */
-  const rprops = $('rprops');
-  rprops.innerHTML = '';
-  const entries = Object.entries(result.properties || {});
-  $('cntRProps').textContent = entries.length;
-  entries.forEach(([key, value]) => {
-    const details = document.createElement('details');
-    details.className = 'attachment';
-    details.open = String(value).length > 0 && String(value).length < 4000;
-    const summary = document.createElement('summary');
-    summary.textContent = key + '  (' + String(value).length + ')';
-    const pre = document.createElement('pre');
-    pre.textContent = value;
-    details.append(summary, pre);
-    rprops.appendChild(details);
-  });
+  /* Result headers and properties */
+  renderResultMap('rheaders', 'cntRHeaders', result.headers);
+  renderResultMap('rprops', 'cntRProps', result.properties);
 
   /* MessageLog attachments */
   const attachments = $('attachments');
@@ -1486,6 +1541,24 @@ async function run(withTrace) {
   /* A recorded run is meant to be looked at - so show it right away.
      Errors still win: those belong in the console tab. */
   if (payload.trace && result.success && traceSteps.length) activate('out', 'trace');
+}
+
+function renderResultMap(target, counter, values) {
+  const container = $(target);
+  container.innerHTML = '';
+  const entries = Object.entries(values || {});
+  $(counter).textContent = entries.length;
+  entries.forEach(([key, value]) => {
+    const details = document.createElement('details');
+    details.className = 'attachment';
+    details.open = String(value).length > 0 && String(value).length < 4000;
+    const summary = document.createElement('summary');
+    summary.textContent = key + '  (' + String(value).length + ')';
+    const pre = document.createElement('pre');
+    pre.textContent = value;
+    details.append(summary, pre);
+    container.appendChild(details);
+  });
 }
 
 function activate(group, tab) {

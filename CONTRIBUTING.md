@@ -15,7 +15,7 @@ integration platform, not a hosted service).
 **macOS/Linux**
 ```bash
 git clone <your fork>
-cd cpi-groovy-tester
+cd v-cpi-groovy-tester
 ./build.sh              # Groovy 4 (default)
 ./build.sh -Pgroovy3     # Groovy 3, for testing Script Version 1.x behaviour
 ./run.sh run --config testdata/config.json --outdir out
@@ -25,7 +25,7 @@ cd cpi-groovy-tester
 **Windows**
 ```bat
 git clone <your fork>
-cd cpi-groovy-tester
+cd v-cpi-groovy-tester
 build.bat               :: Groovy 4 (default)
 build.bat -Pgroovy3     :: Groovy 3, for testing Script Version 1.x behaviour
 run.bat run --config testdata\config.json --outdir out

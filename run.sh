@@ -4,5 +4,5 @@
 set -e
 cd "$(dirname "$0")"
 JAR="target/cpi-groovy-tester.jar"
-[ -f "$JAR" ] || { echo "JAR fehlt - baue es zuerst mit ./build.sh"; exit 2; }
+[ -f "$JAR" ] || { echo "JAR missing - build it first with ./build.sh"; exit 2; }
 exec java @jvm.options -jar "$JAR" "$@"

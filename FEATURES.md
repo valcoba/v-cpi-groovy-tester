@@ -26,7 +26,7 @@ instructions see [README.md](README.md), for the security model
 | `com.sap.gateway.ip.core.customdev.util.Message` (v1) | body, headers, properties, attachments, `getBody(Class)` for String/byte[]/InputStream/Reader |
 | `com.sap.it.script.v2.api.Message` (v2) | identical implementation, shared base `MessageSupport` |
 | `MessageLog` / `messageLogFactory` | attachments, custom header properties, typed properties |
-| `ITApiFactory` + `SecureStoreService` | credentials from the `credentials` section of the test configuration |
+| `ITApiFactory` + `SecureStoreService` | credentials from the Credentials tab or the `credentials` section of the test configuration |
 | `ITApiFactory` + `ValueMappingApi` | values from CSV files in the Integration Suite import format, or from the Value mappings tab |
 
 Also on the classpath, as in real CPI: `groovy-json`, `groovy-xml`,
@@ -146,9 +146,9 @@ was before.
   closing, active line highlighted, following the light/dark scheme of the rest
   of the UI.
 - Script editor with load/save straight from and into the project folder.
-- Separate tabs for Input, Headers, Properties (key/value editor with adding
-  and removing individual rows).
-- Result tabs: Output, Console, result properties, Attachments, Trace — each
+- Separate tabs for Input, Headers, Properties, Credentials and Value mappings.
+  Passwords in the Credentials tab are never stored.
+- Result tabs: Output, Console, result headers, result properties, Attachments, Trace — each
   with a count badge.
 - **Resizable panels**: draggable dividers between script and the right-hand
   column and between input and output, double-click resets, the layout is

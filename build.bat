@@ -6,21 +6,21 @@ cd /d "%~dp0"
 
 where java >nul 2>nul
 if errorlevel 1 (
-    echo Java wurde nicht gefunden. JDK 17 oder neuer installieren und
-    echo sicherstellen, dass es im PATH liegt ^(z.B. Eclipse Temurin,
+    echo Java was not found. Install JDK 17 or newer and make sure it is
+    echo in your PATH ^(for example Eclipse Temurin,
     echo https://adoptium.net^).
     exit /b 2
 )
 
 where mvn >nul 2>nul
 if errorlevel 1 (
-    echo Maven ^(mvn^) wurde nicht gefunden. Maven installieren und
-    echo sicherstellen, dass es im PATH liegt: https://maven.apache.org/download.cgi
-    echo Schnellweg mit winget: winget install Apache.Maven
-    echo Nach der Installation ein NEUES Terminalfenster oeffnen.
+    echo Maven ^(mvn^) was not found. Install Maven and make sure it is
+    echo in your PATH: https://maven.apache.org/download.cgi
+    echo Quick way with winget: winget install Apache.Maven
+    echo Open a NEW terminal window after installing.
     exit /b 2
 )
 
 call mvn -q -B clean package %*
 if errorlevel 1 exit /b %ERRORLEVEL%
-echo Fertig: target\cpi-groovy-tester.jar
+echo Done: target\cpi-groovy-tester.jar

@@ -294,6 +294,7 @@ public class CodeInspector {
         private boolean sawSetBody = false;
         private org.codehaus.groovy.ast.ASTNode firstPrintln = null;
         private int printlnCount = 0;
+        private org.codehaus.groovy.ast.ASTNode firstSystemUse = null;
 
         CpiRuleVisitor(SourceUnit sourceUnit, Context context) {
             this.sourceUnit = sourceUnit;
@@ -322,6 +323,7 @@ public class CodeInspector {
             finishMessageLogRules();
             finishNameRules();
             finishPrintlnRule();
+            finishSystemRule();
             return findings;
         }
 
@@ -404,6 +406,7 @@ public class CodeInspector {
         public void visitMethodCallExpression(MethodCallExpression call) {
             String method = call.getMethodAsString();
             Expression receiver = call.getObjectExpression();
+            noteSystemUse(receiver, call);
 
             if (method != null) {
                 if (isMessageVar(receiver)) {
@@ -516,6 +519,7 @@ public class CodeInspector {
 
         @Override
         public void visitPropertyExpression(PropertyExpression expression) {
+            noteSystemUse(expression.getObjectExpression(), expression);
             // message.body liest ebenfalls den ungetypten Body
             if (isMessageVar(expression.getObjectExpression())
                     && "body".equals(expression.getPropertyAsString())) {
@@ -695,6 +699,27 @@ public class CodeInspector {
                         "The " + label + " '" + name + "' is read but not set in the current test case.")
                         .with(name)
                         .at((org.codehaus.groovy.ast.ASTNode) entry[1]));
+            }
+        }
+
+        /**
+         * Scripts der Version 2.x lehnt der Tenant ab, sobald sie die Klasse
+         * System benutzen. Lokal laeuft das klaglos - deshalb hier melden.
+         */
+        private void finishSystemRule() {
+            if (firstSystemUse != null && entryMethod != null
+                    && MESSAGE_V2.equals(entryMethod.getParameters()[0].getType().getName())) {
+                findings.add(new Finding("systemClassV2", SEVERITY_WARNING,
+                        "The tenant rejects the class System in Script Version 2.x. Use '\\n' instead of "
+                                + "System.lineSeparator() and java.time.Instant instead of "
+                                + "System.currentTimeMillis().")
+                        .at(firstSystemUse));
+            }
+        }
+
+        private void noteSystemUse(Expression receiver, org.codehaus.groovy.ast.ASTNode node) {
+            if (firstSystemUse == null && isTypeReference(receiver, "System")) {
+                firstSystemUse = node;
             }
         }
 

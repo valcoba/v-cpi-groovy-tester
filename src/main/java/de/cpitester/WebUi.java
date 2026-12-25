@@ -108,7 +108,15 @@ public final class WebUi {
             token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(random);
         }
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(bindAddress, port), 0);
+        HttpServer server;
+        try {
+            server = HttpServer.create(new InetSocketAddress(bindAddress, port), 0);
+        } catch (java.net.BindException e) {
+            System.err.println("Port " + port + " is already in use - is the tester still running? "
+                    + "Otherwise pick another one with --port 9000.");
+            System.exit(2);
+            return;
+        }
         server.createContext("/", guarded(new StaticHandler(), false));
         server.createContext("/api/run", guarded(new RunHandler(), true));
         server.createContext("/api/check", guarded(new CheckHandler(), true));
@@ -120,18 +128,18 @@ public final class WebUi {
 
         String query = token == null ? "" : "?t=" + token;
         String localUrl = "http://localhost:" + port + "/" + query;
-        System.out.println("CPI Groovy Tester UI laeuft auf " + localUrl);
+        System.out.println("CPI Groovy Tester UI is running at " + localUrl);
         if (exposed) {
             System.out.println();
-            System.out.println("ACHTUNG: gebunden an " + bind + " - im Netzwerk erreichbar.");
-            System.out.println("Wer diese Adresse samt Token erreicht, kann beliebiges Groovy");
-            System.out.println("unter deinem Benutzer ausfuehren und Dateien im Projektordner");
-            System.out.println("lesen und schreiben. Nur in vertrauenswuerdigen Netzen nutzen.");
+            System.out.println("WARNING: bound to " + bind + " - reachable from the network.");
+            System.out.println("Anyone with this address and the token can run arbitrary Groovy");
+            System.out.println("as your user and read and write files in the project folder.");
+            System.out.println("Only use this on networks you trust.");
             if (tokenExplicitlyDisabled) {
                 System.out.println();
-                System.out.println("ACHTUNG: --no-token UND Netzwerkbindung gleichzeitig gesetzt.");
-                System.out.println("Jeder, der diese Adresse erreicht, kann ohne jede Huerde Code");
-                System.out.println("auf diesem Rechner ausfuehren. Nur mit gutem Grund verwenden.");
+                System.out.println("WARNING: --no-token is combined with a network address.");
+                System.out.println("Anyone who reaches this address can run code on this computer");
+                System.out.println("without any further check. Only do this for a good reason.");
             }
             System.out.println();
             for (String address : localAddresses()) {
@@ -140,7 +148,7 @@ public final class WebUi {
             try {
                 String mdns = java.net.InetAddress.getLocalHost().getHostName();
                 if (mdns != null && !mdns.isEmpty()) {
-                    System.out.println("  (Hostname laut System: " + mdns + ")");
+                    System.out.println("  (host name according to the system: " + mdns + ")");
                 }
             } catch (Exception ignored) {
                 // Hostname nicht ermittelbar -> IP-Adressen oben genuegen
@@ -148,10 +156,10 @@ public final class WebUi {
             System.out.println();
         }
         if (token != null) {
-            System.out.println("Zugriffstoken: " + token + "   (muss als ?t=... in der URL stehen)");
+            System.out.println("Access token: " + token + "   (has to be in the URL as ?t=...)");
         }
-        System.out.println("Arbeitsverzeichnis: " + root);
-        System.out.println("Beenden mit Ctrl+C");
+        System.out.println("Working directory: " + root);
+        System.out.println("Stop with Ctrl+C");
         if (open) {
             openBrowser(localUrl);
         }
@@ -194,16 +202,16 @@ public final class WebUi {
             public void handle(HttpExchange exchange) throws IOException {
                 if (token != null && !tokenMatches(exchange)) {
                     send(exchange, 403, "text/plain; charset=utf-8",
-                            "Zugriff verweigert: Token fehlt oder ist falsch (?t=...)"
+                            "Access denied: token missing or wrong (?t=...)"
                                     .getBytes(StandardCharsets.UTF_8));
                     return;
                 }
                 if (requireCsrfHeader && !CSRF_VALUE.equals(exchange.getRequestHeaders().getFirst(CSRF_HEADER))) {
                     send(exchange, 403, "text/plain; charset=utf-8",
-                            ("Zugriff verweigert: Header " + CSRF_HEADER + ": " + CSRF_VALUE + " fehlt. "
-                                    + "Dieser Endpunkt fuehrt Code aus bzw. schreibt Dateien und verlangt "
-                                    + "deshalb einen eigenen Request-Header, den ein fremdes <form> oder ein "
-                                    + "cross-origin fetch/XHR nicht setzen kann.")
+                            ("Access denied: header " + CSRF_HEADER + ": " + CSRF_VALUE + " is missing. "
+                                    + "This endpoint runs code or writes files and therefore requires a "
+                                    + "custom request header that a foreign <form> or a "
+                                    + "cross-origin fetch/XHR cannot set.")
                                     .getBytes(StandardCharsets.UTF_8));
                     return;
                 }
@@ -264,7 +272,7 @@ public final class WebUi {
         @SuppressWarnings("unchecked")
         public void handle(HttpExchange exchange) throws IOException {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-                send(exchange, 405, "text/plain; charset=utf-8", "POST erwartet".getBytes(StandardCharsets.UTF_8));
+                send(exchange, 405, "text/plain; charset=utf-8", "POST expected".getBytes(StandardCharsets.UTF_8));
                 return;
             }
             try {
@@ -324,7 +332,8 @@ public final class WebUi {
             } catch (Exception e) {
                 Map<String, Object> response = new LinkedHashMap<String, Object>();
                 response.put("success", false);
-                response.put("error", "Fehler im Tester selbst: " + e);
+                response.put("error", (e instanceof IllegalArgumentException)
+                        ? e.getMessage() : "Error in the tester itself: " + e);
                 response.put("stackTrace", "");
                 response.put("body", "");
                 response.put("console", "");
@@ -346,7 +355,7 @@ public final class WebUi {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-                send(exchange, 405, "text/plain; charset=utf-8", "POST erwartet".getBytes(StandardCharsets.UTF_8));
+                send(exchange, 405, "text/plain; charset=utf-8", "POST expected".getBytes(StandardCharsets.UTF_8));
                 return;
             }
             Map<String, Object> response = new LinkedHashMap<String, Object>();
@@ -379,7 +388,7 @@ public final class WebUi {
                 response.put("findings", views);
             } catch (Exception e) {
                 response.put("ok", false);
-                response.put("error", "Pruefung fehlgeschlagen: " + e);
+                response.put("error", "Inspection failed: " + e);
                 response.put("findings", new ArrayList<Object>());
             }
             sendJson(exchange, 200, response);
@@ -418,7 +427,7 @@ public final class WebUi {
             Map<String, Object> response = new LinkedHashMap<String, Object>();
             if (target == null || !Files.isRegularFile(target)) {
                 response.put("ok", false);
-                response.put("error", "Datei nicht gefunden oder ausserhalb des Arbeitsverzeichnisses.");
+                response.put("error", "File not found or outside the working directory.");
             } else {
                 response.put("ok", true);
                 response.put("path", root.relativize(target).toString());
@@ -432,7 +441,7 @@ public final class WebUi {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-                send(exchange, 405, "text/plain; charset=utf-8", "POST erwartet".getBytes(StandardCharsets.UTF_8));
+                send(exchange, 405, "text/plain; charset=utf-8", "POST expected".getBytes(StandardCharsets.UTF_8));
                 return;
             }
             Map<String, Object> response = new LinkedHashMap<String, Object>();
@@ -441,7 +450,7 @@ public final class WebUi {
                 Path target = resolveSafe(Json.stringAt(request, "path", null));
                 if (target == null) {
                     response.put("ok", false);
-                    response.put("error", "Pfad liegt ausserhalb des Arbeitsverzeichnisses.");
+                    response.put("error", "The path is outside the working directory.");
                 } else {
                     if (target.getParent() != null) {
                         Files.createDirectories(target.getParent());
@@ -452,7 +461,7 @@ public final class WebUi {
                 }
             } catch (Exception e) {
                 response.put("ok", false);
-                response.put("error", "Fehler beim Speichern: " + e.getMessage());
+                response.put("error", "Could not save: " + e.getMessage());
             }
             sendJson(exchange, 200, response);
         }
@@ -513,7 +522,7 @@ public final class WebUi {
         while ((read = in.read(chunk)) != -1) {
             buffer.write(chunk, 0, read);
             if (buffer.size() > MAX_BODY_BYTES) {
-                throw new IOException("Request-Body ueberschreitet das Limit von " + MAX_BODY_BYTES + " Bytes");
+                throw new IOException("Request body exceeds the limit of " + MAX_BODY_BYTES + " bytes");
             }
         }
         return buffer.toString(StandardCharsets.UTF_8);
