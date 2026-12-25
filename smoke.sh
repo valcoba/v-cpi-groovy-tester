@@ -114,8 +114,9 @@ all_cases() {
 if [ "$PROFILES" -eq 1 ]; then
     for profile in groovy4 groovy3; do
         echo "== Profil $profile =="
-        if ! ./build.sh -P"$profile" >/dev/null; then
+        if ! ./build.sh -P"$profile" >"$WORK/build.log" 2>&1; then
             echo "  Build fehlgeschlagen"
+            tail -n 20 "$WORK/build.log"
             exit 2
         fi
         all_cases
