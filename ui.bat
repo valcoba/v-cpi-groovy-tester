@@ -16,5 +16,5 @@ if not exist "%JAR%" (
     echo JAR fehlt - baue es zuerst mit build.bat
     exit /b 2
 )
-java -jar "%JAR%" ui %*
+java @jvm.options -jar "%JAR%" ui %*
 exit /b %ERRORLEVEL%

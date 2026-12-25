@@ -108,6 +108,7 @@ all_cases() {
                  --script examples/PerPersonToXml_v2.groovy \
                  --body "examples/PerPerson_$fixture.json"
     done
+    run_case value-mapping --config examples/config-value-mapping.json
 }
 
 if [ "$PROFILES" -eq 1 ]; then

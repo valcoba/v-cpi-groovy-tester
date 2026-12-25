@@ -169,7 +169,7 @@ String processPerPersonEntity(
               << valueAsString(job.seqNumber)
               << System.lineSeparator()
         debug << 'Reference date for personal data: '
-              << referenceDate.format('yyyy-MM-dd')
+              << (selectedCandidate.referenceLabel ?: referenceDate.format('yyyy-MM-dd'))
               << System.lineSeparator()
 
         Map personal = selectPersonalSlice(
@@ -347,6 +347,7 @@ Map selectBestJobCandidate(List<Map> candidates, StringBuilder debug) {
         if (start <= now && now <= end) {
             enriched.type = 'CURRENT'
             enriched.referenceDate = now
+            enriched.referenceLabel = 'today'   // kein Datum im Log, sonst aendert es sich taeglich
             current << enriched
         } else if (start > now && start < maxFutureDate) {
             enriched.type = 'FUTURE'

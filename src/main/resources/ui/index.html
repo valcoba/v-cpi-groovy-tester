@@ -346,6 +346,7 @@
           <div class="tab active" data-tab="body" data-i18n="tab.input">Input</div>
           <div class="tab" data-tab="headers"><span data-i18n="tab.headers">Headers</span> <span class="badge" id="cntHeaders">0</span></div>
           <div class="tab" data-tab="props"><span data-i18n="tab.properties">Properties</span> <span class="badge" id="cntProps">0</span></div>
+          <div class="tab" data-tab="vmap"><span data-i18n="tab.valueMappings">Value mappings</span> <span class="badge" id="cntVmap">0</span></div>
         </div>
         <div class="grow"></div>
         <input type="text" id="bodyPath" data-i18n-placeholder="panel.bodyPathPlaceholder" placeholder="testdata/input.json" size="24">
@@ -361,6 +362,10 @@
         <div class="kv"><table id="tblProps"></table>
           <button class="add" data-add="props" data-i18n="action.addProperty">+ Property</button></div>
         <div class="hint" data-i18n="hint.properties">Common CPI properties (examples): debugLoggingEnabled, processDebugLog. Add whatever your script expects.</div>
+      </div>
+      <div class="body" data-body="vmap">
+        <textarea id="vmapIn" spellcheck="false" placeholder="Alerting|InterfaceId,Alerting|Recipient&#10;IF-0042,team-finance@example.com"></textarea>
+        <div class="hint" data-i18n="hint.valueMappings">Same CSV format the Integration Suite imports: Agency|Identifier per column, one row per entry. Separate several tables with an empty line.</div>
       </div>
     </section>
 
@@ -484,11 +489,13 @@ const I18N = {
     'tab.input': 'Input',
     'tab.headers': 'Headers',
     'tab.properties': 'Properties',
+    'tab.valueMappings': 'Value Mappings',
     'tab.output': 'Output',
     'tab.console': 'Console',
     'tab.resultProps': 'Result props',
     'tab.attachments': 'Attachments',
     'gutter.title': 'Drag to resize, double-click to reset',
+    'hint.valueMappings': 'Same CSV format the Integration Suite imports: Agency|Identifier per column, one row per entry. Separate several tables with an empty line.',
     'hint.properties': 'Common CPI properties (examples): debugLoggingEnabled, processDebugLog. Add whatever your script expects.',
     'header.trace': 'Trace',
     'tab.trace': 'Trace',
@@ -604,7 +611,8 @@ const I18N = {
   "messageLogEnabled": true,
   "headers":     { "SapAuthenticatedUserName": "S0001234567" },
   "properties":  { "debugLoggingEnabled": "true", "processDebugLog": "" },
-  "credentials": { "MyAlias": { "user": "u", "password": "p" } }
+  "credentials": { "MyAlias": { "user": "u", "password": "p" } },
+  "valueMappings": [ "value-mapping.csv" ]
 }</pre>
       <h3>What is emulated</h3>
       <ul>
@@ -612,6 +620,7 @@ const I18N = {
         <li><code>com.sap.it.script.v2.api.Message</code> – Script Version 2.x (Groovy 4)</li>
         <li><code>MessageLog</code> / <code>messageLogFactory</code> – attachments, custom header properties</li>
         <li><code>SecureStoreService</code> – credentials come from the config's <code>credentials</code> section</li>
+        <li><code>ValueMappingApi</code> – values come from the Value mappings tab or the config's <code>valueMappings</code> files</li>
       </ul>
       <p>The runner detects which Message class a script expects from the signature of its entry
       method – no manual switching between script generations needed. See the project README for
@@ -688,11 +697,13 @@ const I18N = {
     'tab.input': 'Input',
     'tab.headers': 'Header',
     'tab.properties': 'Properties',
+    'tab.valueMappings': 'Value Mappings',
     'tab.output': 'Output',
     'tab.console': 'Console',
     'tab.resultProps': 'Ergebnis-Props',
     'tab.attachments': 'Attachments',
     'gutter.title': 'Ziehen zum Verschieben, Doppelklick setzt zurück',
+    'hint.valueMappings': 'Dasselbe CSV-Format, das die Integration Suite importiert: pro Spalte Agency|Identifier, pro Eintrag eine Zeile. Mehrere Tabellen durch eine Leerzeile trennen.',
     'hint.properties': 'Häufige CPI-Properties (Beispiele): debugLoggingEnabled, processDebugLog. Ergänze, was dein Script erwartet.',
     'header.trace': 'Trace',
     'tab.trace': 'Trace',
@@ -807,7 +818,8 @@ const I18N = {
   "messageLogEnabled": true,
   "headers":     { "SapAuthenticatedUserName": "S0001234567" },
   "properties":  { "debugLoggingEnabled": "true", "processDebugLog": "" },
-  "credentials": { "MeinAlias": { "user": "u", "password": "p" } }
+  "credentials": { "MeinAlias": { "user": "u", "password": "p" } },
+  "valueMappings": [ "value-mapping.csv" ]
 }</pre>
       <h3>Was nachgebaut ist</h3>
       <ul>
@@ -815,6 +827,7 @@ const I18N = {
         <li><code>com.sap.it.script.v2.api.Message</code> – Script Version 2.x (Groovy 4)</li>
         <li><code>MessageLog</code> / <code>messageLogFactory</code> – Attachments, Custom-Header-Properties</li>
         <li><code>SecureStoreService</code> – Credentials kommen aus dem Abschnitt <code>credentials</code> der Config</li>
+        <li><code>ValueMappingApi</code> – Werte kommen aus dem Tab Value Mappings oder den Dateien unter <code>valueMappings</code> in der Config</li>
       </ul>
       <p>Der Runner erkennt anhand der Signatur der Einstiegsmethode, welche Message-Klasse ein
       Script erwartet – kein manuelles Umschalten zwischen den Script-Generationen nötig. Die
@@ -990,6 +1003,7 @@ function kvToObject(which) {
 function updateCounts() {
   $('cntHeaders').textContent = Object.keys(kvToObject('headers')).length;
   $('cntProps').textContent = Object.keys(kvToObject('props')).length;
+  $('cntVmap').textContent = $('vmapIn').value.split('\n').filter(l => l.trim() && !/^[^,]+\|[^,]+,.*\|/.test(l)).length;
   /* A header/property that just appeared or vanished changes what the
      inspector considers "set in the test case". */
   relint();
@@ -1001,7 +1015,7 @@ function save() {
     script: getScript(), scriptPath: $('scriptPath').value,
     body: $('bodyIn').value, bodyPath: $('bodyPath').value, outPath: $('outPath').value,
     entryMethod: $('entryMethod').value, messageLogEnabled: $('messageLogEnabled').checked,
-    headers: kv.headers, props: kv.props, prettyOn: prettyOn
+    headers: kv.headers, props: kv.props, valueMappings: $('vmapIn').value, prettyOn: prettyOn
   }));
 }
 
@@ -1011,6 +1025,7 @@ function restore() {
   setScript(state.script || '');
   $('scriptPath').value = state.scriptPath || 'scripts/OrderToXml.groovy';
   $('bodyIn').value = state.body || '';
+  $('vmapIn').value = state.valueMappings || '';
   $('bodyPath').value = state.bodyPath || 'testdata/order.json';
   $('outPath').value = state.outPath || 'out/output.xml';
   $('entryMethod').value = state.entryMethod || 'processData';
@@ -1030,6 +1045,7 @@ function restore() {
 ['scriptPath', 'bodyIn', 'bodyPath', 'outPath', 'entryMethod'].forEach(id =>
   $(id).addEventListener('input', save));
 $('messageLogEnabled').addEventListener('change', save);
+$('vmapIn').addEventListener('input', () => { save(); updateCounts(); });
 
 /* The inspector judges the script against the current test case, so a changed
    entry point or a new header/property changes the verdict too. */
@@ -1396,6 +1412,7 @@ async function run(withTrace) {
     messageLogEnabled: $('messageLogEnabled').checked,
     headers: kvToObject('headers'),
     properties: kvToObject('props'),
+    valueMappings: $('vmapIn').value,
     trace: withTrace === true
   };
   let result;

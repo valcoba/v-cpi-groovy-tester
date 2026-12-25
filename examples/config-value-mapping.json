@@ -1,0 +1,11 @@
+{
+  "script": "RecipientLookup.groovy",
+  "entryMethod": "processData",
+  "messageLogEnabled": true,
+
+  "properties": {
+    "interfaceId": "IF-0043"
+  },
+
+  "valueMappings": [ "value-mapping.csv" ]
+}

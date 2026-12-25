@@ -27,6 +27,7 @@ instructions see [README.md](README.md), for the security model
 | `com.sap.it.script.v2.api.Message` (v2) | identical implementation, shared base `MessageSupport` |
 | `MessageLog` / `messageLogFactory` | attachments, custom header properties, typed properties |
 | `ITApiFactory` + `SecureStoreService` | credentials from the `credentials` section of the test configuration |
+| `ITApiFactory` + `ValueMappingApi` | values from CSV files in the Integration Suite import format, or from the Value mappings tab |
 
 Also on the classpath, as in real CPI: `groovy-json`, `groovy-xml`,
 `groovy-sql`, `groovy-templates`, `json-lib` (`net.sf.json.*`),

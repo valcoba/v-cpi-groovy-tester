@@ -27,6 +27,7 @@ Sicherheitsmodell [SECURITY.md](SECURITY.md) (englisch).
 | `com.sap.it.script.v2.api.Message` (v2) | identische Implementierung, geteilte Basis `MessageSupport` |
 | `MessageLog` / `messageLogFactory` | Attachments, Custom-Header-Properties, typisierte Properties |
 | `ITApiFactory` + `SecureStoreService` | Credentials aus dem `credentials`-Abschnitt der Testkonfiguration |
+| `ITApiFactory` + `ValueMappingApi` | Werte aus CSV-Dateien im Importformat der Integration Suite oder aus dem Tab Value Mappings |
 
 Zusätzlich im Klassenpfad wie in echtem CPI: `groovy-json`, `groovy-xml`,
 `groovy-sql`, `groovy-templates`, `json-lib` (`net.sf.json.*`),
