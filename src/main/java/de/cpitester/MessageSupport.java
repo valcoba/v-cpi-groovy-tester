@@ -58,8 +58,8 @@ public abstract class MessageSupport {
             return (T) new InputStreamReader(new ByteArrayInputStream(asBytes()), charset);
         }
         throw new IllegalArgumentException(
-                "Konvertierung des Message-Body von " + body.getClass().getName()
-                        + " nach " + type.getName() + " wird vom lokalen Tester nicht unterstuetzt.");
+                "Converting the message body from " + body.getClass().getName()
+                        + " to " + type.getName() + " is not supported by the local tester.");
     }
 
     public void setBody(Object body) {

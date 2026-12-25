@@ -21,8 +21,8 @@ cd /d "%~dp0"
 
 where java >nul 2>nul
 if errorlevel 1 (
-    echo Java wurde nicht gefunden. JDK 17 oder neuer installieren und
-    echo sicherstellen, dass es im PATH liegt ^(z.B. Eclipse Temurin,
+    echo Java was not found. Install JDK 17 or newer and make sure it is
+    echo in your PATH ^(for example Eclipse Temurin,
     echo https://adoptium.net^).
     exit /b 2
 )
@@ -47,25 +47,25 @@ set /a COMPARISONS=0
 if "%PROFILES%"=="1" goto both_profiles
 
 if not exist "target\cpi-groovy-tester.jar" (
-    echo JAR fehlt - baue es zuerst mit build.bat
+    echo JAR missing - build it first with build.bat
     goto abort
 )
 call :all_cases
 goto summary
 
 :both_profiles
-echo == Profil groovy4 ==
+echo == Profile groovy4 ==
 call build.bat -Pgroovy4 >nul
 if errorlevel 1 goto build_failed
 call :all_cases
-echo == Profil groovy3 ==
+echo == Profile groovy3 ==
 call build.bat -Pgroovy3 >nul
 if errorlevel 1 goto build_failed
 call :all_cases
 goto summary
 
 :build_failed
-echo   Build fehlgeschlagen
+echo   Build failed
 :abort
 rmdir /s /q "%WORK%" >nul 2>nul
 exit /b 2
@@ -74,11 +74,11 @@ exit /b 2
 echo.
 rmdir /s /q "%WORK%" >nul 2>nul
 if "%UPDATE%"=="1" (
-    echo Sollstaende neu geschrieben. Vor dem Einchecken mit "git diff" ansehen -
-    echo eine unbeabsichtigte Aenderung sieht hier genauso aus wie eine gewollte.
+    echo Expected results rewritten. Look at them with "git diff" before committing -
+    echo an unintended change looks exactly like an intended one here.
     exit /b 0
 )
-echo !COMPARISONS! Vergleiche, !FAILURES! Faelle mit Abweichung.
+echo !COMPARISONS! comparisons, !FAILURES! cases with differences.
 if !FAILURES! GTR 0 exit /b 1
 exit /b 0
 
@@ -112,6 +112,9 @@ call :run_case --config examples\config.json --script examples\PerPersonToXml_v2
 
 set "LABEL=value-mapping"
 call :run_case --config examples\config-value-mapping.json
+
+set "LABEL=credentials"
+call :run_case --config examples\config-credentials.json
 goto :eof
 
 rem Bezeichnung des Falls steht in LABEL, die Argumente fuer run.bat kommen als %*
@@ -121,9 +124,9 @@ set "CASELOG=%WORK%\%LABEL%.log"
 call run.bat run %* --outdir "%ACTUAL%" --quiet >"%CASELOG%" 2>&1
 if not errorlevel 1 goto case_ran
 
-echo   FEHLER   %LABEL%  Lauf abgebrochen
+echo   ERROR    %LABEL%  run aborted
 rem Den Grund zeigen statt ihn im Logfile zu begraben - ohne diese Zeilen
-rem stand beim ersten Windows-Lauf nur "Lauf abgebrochen" da.
+rem stand beim ersten Windows-Lauf nur "run aborted" da.
 set /a LOGLINE=0
 for /f "usebackq delims=" %%L in ("%CASELOG%") do (
     set /a LOGLINE+=1
@@ -141,12 +144,12 @@ mkdir "%EXPECTED%" >nul 2>nul
 for %%G in ("%ACTUAL%\output.*" "%ACTUAL%\properties.json" "%ACTUAL%\headers.json") do (
     if exist "%%~G" copy /y "%%~G" "%EXPECTED%\" >nul
 )
-echo   NEU      %LABEL%  Sollstand geschrieben
+echo   NEW      %LABEL%  expected result written
 goto :eof
 
 :case_compare
 if exist "%EXPECTED%" goto case_diff
-echo   FEHLER   %LABEL%  kein Sollstand - einmal mit --update erzeugen
+echo   ERROR    %LABEL%  no expected result - create it once with --update
 set /a FAILURES+=1
 goto :eof
 
@@ -155,7 +158,7 @@ set "DIFFERING="
 for %%G in ("%EXPECTED%\*") do (
     set /a COMPARISONS+=1
     if not exist "%ACTUAL%\%%~nxG" (
-        set "DIFFERING=!DIFFERING! %%~nxG(fehlt)"
+        set "DIFFERING=!DIFFERING! %%~nxG(missing)"
     ) else (
         fc /b "%%~G" "%ACTUAL%\%%~nxG" >nul 2>nul
         if errorlevel 1 set "DIFFERING=!DIFFERING! %%~nxG"
@@ -166,6 +169,6 @@ echo   OK       %LABEL%
 goto :eof
 
 :case_differs
-echo   ABWEICH  %LABEL% !DIFFERING!
+echo   DIFFERS  %LABEL% !DIFFERING!
 set /a FAILURES+=1
 goto :eof

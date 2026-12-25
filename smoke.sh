@@ -30,7 +30,7 @@ for argument in "$@"; do
         --update)   UPDATE=1 ;;
         --profiles) PROFILES=1 ;;
         -h|--help)  sed -n '2,22p' "$0" | sed 's/^#\{1,\} \{0,1\}//'; exit 0 ;;
-        *) echo "Unbekannte Option: $argument (--help zeigt die Optionen)"; exit 2 ;;
+        *) echo "Unknown option: $argument (--help shows the options)"; exit 2 ;;
     esac
 done
 
@@ -47,7 +47,7 @@ run_case() {
     local actual="$WORK/$label"
 
     if ! ./run.sh run "$@" --outdir "$actual" --quiet >"$WORK/$label.log" 2>&1; then
-        printf '  FEHLER   %-32s Lauf abgebrochen\n' "$label"
+        printf '  ERROR    %-32s run aborted\n' "$label"
         sed -n '1,2p' "$WORK/$label.log" | sed 's/^/             /'
         failures=$((failures + 1))
         return
@@ -62,12 +62,12 @@ run_case() {
         for file in "$actual"/output.* "$actual"/properties.json "$actual"/headers.json; do
             [ -f "$file" ] && cp "$file" "$expected/"
         done
-        printf '  NEU      %-32s Sollstand geschrieben\n' "$label"
+        printf '  NEW      %-32s expected result written\n' "$label"
         return
     fi
 
     if [ ! -d "$expected" ]; then
-        printf '  FEHLER   %-32s kein Sollstand - einmal mit --update erzeugen\n' "$label"
+        printf '  ERROR    %-32s no expected result - create it once with --update\n' "$label"
         failures=$((failures + 1))
         return
     fi
@@ -78,16 +78,16 @@ run_case() {
         name="$(basename "$reference")"
         comparisons=$((comparisons + 1))
         if [ ! -f "$actual/$name" ]; then
-            differing="$differing $name(fehlt)"
+            differing="$differing $name(missing)"
         elif ! diff -q "$reference" "$actual/$name" >/dev/null; then
             differing="$differing $name"
         fi
     done
 
     if [ -n "$differing" ]; then
-        printf '  ABWEICH  %-32s%s\n' "$label" "$differing"
+        printf '  DIFFERS  %-32s%s\n' "$label" "$differing"
         for name in $differing; do
-            case "$name" in *"(fehlt)") continue ;; esac
+            case "$name" in *"(missing)") continue ;; esac
             diff -u "$expected/$name" "$actual/$name" | sed -n '3,14p' | sed 's/^/             /'
         done
         failures=$((failures + 1))
@@ -109,13 +109,14 @@ all_cases() {
                  --body "examples/PerPerson_$fixture.json"
     done
     run_case value-mapping --config examples/config-value-mapping.json
+    run_case credentials --config examples/config-credentials.json
 }
 
 if [ "$PROFILES" -eq 1 ]; then
     for profile in groovy4 groovy3; do
-        echo "== Profil $profile =="
+        echo "== Profile $profile =="
         if ! ./build.sh -P"$profile" >"$WORK/build.log" 2>&1; then
-            echo "  Build fehlgeschlagen"
+            echo "  Build failed"
             tail -n 20 "$WORK/build.log"
             exit 2
         fi
@@ -123,7 +124,7 @@ if [ "$PROFILES" -eq 1 ]; then
     done
 else
     if [ ! -f target/cpi-groovy-tester.jar ]; then
-        echo "JAR fehlt - baue es zuerst mit ./build.sh"
+        echo "JAR missing - build it first with ./build.sh"
         exit 2
     fi
     all_cases
@@ -131,10 +132,10 @@ fi
 
 echo
 if [ "$UPDATE" -eq 1 ]; then
-    echo "Sollstaende neu geschrieben. Vor dem Einchecken mit 'git diff' ansehen -"
-    echo "eine unbeabsichtigte Aenderung sieht hier genauso aus wie eine gewollte."
+    echo "Expected results rewritten. Look at them with 'git diff' before committing -"
+    echo "an unintended change looks exactly like an intended one here."
     exit 0
 fi
 
-echo "$comparisons Vergleiche, $failures Faelle mit Abweichung."
+echo "$comparisons comparisons, $failures cases with differences."
 [ "$failures" -eq 0 ] || exit 1

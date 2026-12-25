@@ -26,7 +26,7 @@ Sicherheitsmodell [SECURITY.md](SECURITY.md) (englisch).
 | `com.sap.gateway.ip.core.customdev.util.Message` (v1) | Body, Header, Properties, Attachments, `getBody(Class)` für String/byte[]/InputStream/Reader |
 | `com.sap.it.script.v2.api.Message` (v2) | identische Implementierung, geteilte Basis `MessageSupport` |
 | `MessageLog` / `messageLogFactory` | Attachments, Custom-Header-Properties, typisierte Properties |
-| `ITApiFactory` + `SecureStoreService` | Credentials aus dem `credentials`-Abschnitt der Testkonfiguration |
+| `ITApiFactory` + `SecureStoreService` | Credentials aus dem Tab Credentials oder dem `credentials`-Abschnitt der Testkonfiguration |
 | `ITApiFactory` + `ValueMappingApi` | Werte aus CSV-Dateien im Importformat der Integration Suite oder aus dem Tab Value Mappings |
 
 Zusätzlich im Klassenpfad wie in echtem CPI: `groovy-json`, `groovy-xml`,
@@ -149,9 +149,9 @@ zu vorher.
   -Vervollständigung, aktive Zeile hervorgehoben, folgt dem Hell-/Dunkel-Schema
   der übrigen Oberfläche.
 - Script-Editor mit Laden/Speichern direkt aus/in den Projektordner.
-- Getrennte Tabs für Input, Header, Properties (Key/Value-Editor mit
-  Hinzufügen/Entfernen einzelner Zeilen).
-- Ergebnis-Tabs: Output, Console, Ergebnis-Properties, Attachments, Trace —
+- Getrennte Tabs für Input, Header, Properties, Credentials und Value Mappings.
+  Passwörter im Tab Credentials werden nie gespeichert.
+- Ergebnis-Tabs: Output, Console, Ergebnis-Header, Ergebnis-Properties, Attachments, Trace —
   je mit Zähler-Badge.
 - **Größenverstellbare Bereiche**: ziehbare Trenner zwischen Script/rechter
   Spalte und zwischen Input/Output, Doppelklick setzt zurück, Aufteilung

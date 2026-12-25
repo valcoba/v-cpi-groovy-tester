@@ -4,4 +4,4 @@
 set -e
 cd "$(dirname "$0")"
 mvn -q -B clean package "$@"
-echo "Fertig: target/cpi-groovy-tester.jar"
+echo "Done: target/cpi-groovy-tester.jar"

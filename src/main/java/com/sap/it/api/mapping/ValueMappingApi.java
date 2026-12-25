@@ -68,8 +68,8 @@ public class ValueMappingApi {
                 for (String column : row) {
                     String name = column.trim();
                     if (name.indexOf('|') <= 0) {
-                        throw new IllegalArgumentException("Value Mapping: Kopfzeile erwartet "
-                                + "\"Agency|Identifier\" pro Spalte, gefunden: \"" + name + "\"");
+                        throw new IllegalArgumentException("Value mapping: the header row needs "
+                                + "\"Agency|Identifier\" in every column, found: \"" + name + "\"");
                     }
                     table.columns.add(name);
                 }

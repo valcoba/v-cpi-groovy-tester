@@ -79,7 +79,7 @@ public final class Cli {
                     printUsage();
                     return 0;
                 default:
-                    System.err.println("Unbekannte Option: " + arg);
+                    System.err.println("Unknown option: " + arg);
                     printUsage();
                     return 2;
             }
@@ -103,12 +103,12 @@ public final class Cli {
         testCase.runConfig.charset = charset;
 
         if (testCase.scriptFile == null) {
-            System.err.println("Es wurde kein Script angegeben (--script oder \"script\" in der config.json).");
+            System.err.println("No script given (--script, or \"script\" in config.json).");
             printUsage();
             return 2;
         }
         if (!Files.isRegularFile(testCase.scriptFile)) {
-            System.err.println("Script nicht gefunden: " + testCase.scriptFile.toAbsolutePath());
+            System.err.println("Script not found: " + testCase.scriptFile.toAbsolutePath());
             return 2;
         }
 
@@ -117,7 +117,7 @@ public final class Cli {
         runConfig.scriptName = testCase.scriptFile.getFileName().toString();
         if (testCase.bodyFile != null) {
             if (!Files.isRegularFile(testCase.bodyFile)) {
-                System.err.println("Eingabedatei nicht gefunden: " + testCase.bodyFile.toAbsolutePath());
+                System.err.println("Input file not found: " + testCase.bodyFile.toAbsolutePath());
                 return 2;
             }
             runConfig.body = Files.readString(testCase.bodyFile, charset);
@@ -174,24 +174,24 @@ public final class Cli {
 
         if (!quiet) {
             System.out.println(result.success
-                    ? "Lauf erfolgreich (" + result.durationMs + " ms)"
-                    : "Lauf mit Fehler beendet (" + result.durationMs + " ms): " + result.error);
-            System.out.println("Laufzeit: Groovy " + result.groovyVersion
+                    ? "Run successful (" + result.durationMs + " ms)"
+                    : "Run failed (" + result.durationMs + " ms): " + result.error);
+            System.out.println("Runtime: Groovy " + result.groovyVersion
                     + (result.apiVersion.isEmpty() ? "" : " | " + result.apiVersion));
-            System.out.println("Body-Laenge: " + result.body.length() + " Zeichen");
-            System.out.println("Geschriebene Dateien:");
+            System.out.println("Body length: " + result.body.length() + " characters");
+            System.out.println("Files written:");
             for (Path path : written) {
                 System.out.println("  " + path.toAbsolutePath().normalize());
             }
             if (!result.console.isEmpty()) {
-                System.out.println("--- Konsole des Scripts ---");
+                System.out.println("--- Script console ---");
                 System.out.print(result.console);
                 if (!result.console.endsWith(System.lineSeparator())) {
                     System.out.println();
                 }
             }
             if (!result.success) {
-                System.out.println("--- Stacktrace ---");
+                System.out.println("--- Stack trace ---");
                 System.out.println(result.stackTrace);
             }
         }
@@ -217,7 +217,7 @@ public final class Cli {
 
     private static String requireValue(String[] args, int index, String option) {
         if (index >= args.length) {
-            throw new IllegalArgumentException("Zu Option " + option + " fehlt der Wert.");
+            throw new IllegalArgumentException("Option " + option + " needs a value.");
         }
         return args[index];
     }
@@ -244,28 +244,28 @@ public final class Cli {
         System.out.println(String.join(System.lineSeparator(),
                 "CPI Groovy Tester",
                 "",
-                "  run  Script einmal ausfuehren und Ergebnis als Datei(en) ablegen",
-                "  ui   lokale Weboberflaeche starten",
+                "  run  run a script once and write the result to files",
+                "  ui   start the local web UI",
                 "",
-                "Beispiele:",
-                "  ./run.sh run --script scripts/MeinScript.groovy --body testdata/input.json \\",
+                "Examples:",
+                "  ./run.sh run --script scripts/MyScript.groovy --body testdata/input.json \\",
                 "                --config testdata/config.json --outdir out",
-                "  ./run.sh run --config testdata/config.json --out out/ergebnis.xml",
+                "  ./run.sh run --config testdata/config.json --out out/result.xml",
                 "  ./run.sh ui --port 8899",
                 "",
-                "Optionen fuer 'run':",
-                "  -s, --script <datei>    Groovy-Script (Pflicht, falls nicht in der config.json)",
-                "  -b, --body <datei>      Eingabedatei fuer den Message-Body (XML/JSON/Text)",
-                "  -c, --config <datei>    config.json mit headers/properties/credentials/valueMappings",
-                "  -o, --out <datei>       Ausgabe-Body zusaetzlich unter diesem Pfad ablegen",
-                "  -d, --outdir <ordner>   Ausgabeordner (Default: out)",
-                "  -p, --property k=v      Einzelne Property setzen/ueberschreiben (mehrfach moeglich)",
-                "  -H, --header k=v        Einzelnen Header setzen/ueberschreiben (mehrfach moeglich)",
-                "      --entry <methode>   Einstiegsmethode (Default: processData)",
-                "      --encoding <name>   Zeichensatz fuer Ein-/Ausgabe (Default: UTF-8)",
-                "      --no-messagelog     messageLogFactory.getMessageLog(msg) liefert null",
-                "  -q, --quiet             Keine Zusammenfassung auf der Konsole",
+                "Options for 'run':",
+                "  -s, --script <file>     Groovy script (required unless set in config.json)",
+                "  -b, --body <file>       input file for the message body (XML/JSON/text)",
+                "  -c, --config <file>     config.json with headers/properties/credentials/valueMappings",
+                "  -o, --out <file>        also write the resulting body to this path",
+                "  -d, --outdir <folder>   output folder (default: out)",
+                "  -p, --property k=v      set or override one property (repeatable)",
+                "  -H, --header k=v        set or override one header (repeatable)",
+                "      --entry <method>    entry method (default: processData)",
+                "      --encoding <name>   character set for input and output (default: UTF-8)",
+                "      --no-messagelog     messageLogFactory.getMessageLog(msg) returns null",
+                "  -q, --quiet             no summary on the console",
                 "",
-                "Exit-Code: 0 = ok, 1 = Script-Fehler, 2 = Aufruffehler"));
+                "Exit code: 0 = ok, 1 = script error, 2 = invocation error"));
     }
 }

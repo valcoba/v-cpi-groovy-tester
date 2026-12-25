@@ -28,7 +28,7 @@ public final class Json {
         if (parsed instanceof Map) {
             return (Map<String, Object>) parsed;
         }
-        throw new IllegalArgumentException("Erwartet wurde ein JSON-Objekt, gefunden: "
+        throw new IllegalArgumentException("Expected a JSON object, found: "
                 + (parsed == null ? "null" : parsed.getClass().getSimpleName()));
     }
 

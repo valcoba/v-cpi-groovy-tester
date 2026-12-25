@@ -27,7 +27,7 @@ public final class Main {
                 Cli.printUsage();
                 break;
             default:
-                System.err.println("Unbekannter Befehl: " + command);
+                System.err.println("Unknown command: " + command);
                 Cli.printUsage();
                 System.exit(2);
         }

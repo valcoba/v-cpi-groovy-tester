@@ -23,7 +23,7 @@ Message processData(Message message) {
 
     try {
         if (body.trim().isEmpty()) {
-            debug << '-----> body is empty' << System.lineSeparator()
+            debug << '-----> body is empty' << '\n'
             xmlEnvelope = createDefaultXMLResponse()
         } else {
             Map sourceJson = (Map) new JsonSlurper().parseText(body)
@@ -50,7 +50,7 @@ Message processData(Message message) {
               << e.getClass().getName()
               << ': '
               << (e.getMessage() ?: '')
-              << System.lineSeparator()
+              << '\n'
 
         xmlEnvelope = createDefaultXMLResponse()
         message.setBody(xmlEnvelope)
@@ -61,10 +61,10 @@ Message processData(Message message) {
         message,
         'processData',
         debug.toString() +
-            'incoming message body:' + System.lineSeparator() +
-            body + System.lineSeparator() + System.lineSeparator() +
-            'outgoing message body:' + System.lineSeparator() +
-            xmlEnvelope + System.lineSeparator()
+            'incoming message body:' + '\n' +
+            body + '\n' + '\n' +
+            'outgoing message body:' + '\n' +
+            xmlEnvelope + '\n'
     )
 
     return message
@@ -81,7 +81,7 @@ String processPerPersonEntity(
     try {
         Map perPerson = jsonMap?.PerPerson as Map
         if (!perPerson) {
-            debug << 'PerPerson is missing' << System.lineSeparator()
+            debug << 'PerPerson is missing' << '\n'
             appendDebugLog(message, 'processPerPersonEntity', debug.toString())
             return ''
         }
@@ -89,8 +89,8 @@ String processPerPersonEntity(
         String personIdExternal = valueAsString(perPerson.personIdExternal)
         message.setProperty('currentEmployeeNo', personIdExternal)
 
-        debug << 'processPerPersonEntity processing:' << System.lineSeparator()
-        debug << 'personIdExternal is ' << personIdExternal << System.lineSeparator()
+        debug << 'processPerPersonEntity processing:' << '\n'
+        debug << 'personIdExternal is ' << personIdExternal << '\n'
 
         List<Map> employments = flattenOneLevel(
             asList(perPerson?.employmentNav?.EmpEmployment)
@@ -103,7 +103,7 @@ String processPerPersonEntity(
 
             if (hiringNotCompleted) {
                 debug << 'Skipping employment because hiringNotCompleted=true'
-                      << System.lineSeparator()
+                      << '\n'
                 return
             }
 
@@ -137,7 +137,7 @@ String processPerPersonEntity(
                           << startDateKey
                           << ', seqNumber '
                           << valueAsString(job.seqNumber)
-                          << System.lineSeparator()
+                          << '\n'
                 }
             }
         }
@@ -146,7 +146,7 @@ String processPerPersonEntity(
 
         if (!selectedCandidate) {
             debug << 'No valid EmpJob candidate found'
-                  << System.lineSeparator()
+                  << '\n'
             appendDebugLog(message, 'processPerPersonEntity', debug.toString())
             return ''
         }
@@ -158,19 +158,19 @@ String processPerPersonEntity(
 
         debug << 'Selected candidate type: '
               << candidateType
-              << System.lineSeparator()
+              << '\n'
         debug << 'Selected EmpJob startDate: '
               << valueAsString(job.startDate)
-              << System.lineSeparator()
+              << '\n'
         debug << 'Selected EmpJob endDate: '
               << valueAsString(job.endDate)
-              << System.lineSeparator()
+              << '\n'
         debug << 'Selected EmpJob seqNumber: '
               << valueAsString(job.seqNumber)
-              << System.lineSeparator()
+              << '\n'
         debug << 'Reference date for personal data: '
               << (selectedCandidate.referenceLabel ?: referenceDate.format('yyyy-MM-dd'))
-              << System.lineSeparator()
+              << '\n'
 
         Map personal = selectPersonalSlice(
             perPerson?.personalInfoNav?.PerPersonal,
@@ -228,28 +228,28 @@ String processPerPersonEntity(
         String firstNameIT = valueAsString(personal?.preferredName).trim()
         String lastNameIT = valueAsString(personal?.customString1).trim()
 
-        debug << 'PersNr ' << persNr << System.lineSeparator()
-        debug << 'BirthDate ' << birthDate << System.lineSeparator()
-        debug << 'CostCenter ' << costCenter << System.lineSeparator()
-        debug << 'Manager ' << manager << System.lineSeparator()
-        debug << 'StartDate ' << startDate << System.lineSeparator()
-        debug << 'EndDate ' << endDate << System.lineSeparator()
-        debug << 'Company ' << company << System.lineSeparator()
-        debug << 'LocationCode ' << locationCode << System.lineSeparator()
-        debug << 'DepartmentCode ' << departmentCode << System.lineSeparator()
-        debug << 'DepartmentName ' << departmentName << System.lineSeparator()
-        debug << 'DepartmentNameShort ' << departmentNameShort << System.lineSeparator()
-        debug << 'Lastname ' << lastName << System.lineSeparator()
-        debug << 'Firstname ' << firstName << System.lineSeparator()
-        debug << 'Gender ' << gender << System.lineSeparator()
-        debug << 'NetworkAccess ' << networkAccess << System.lineSeparator()
-        debug << 'Language ' << language << System.lineSeparator()
-        debug << 'PersType ' << persType << System.lineSeparator()
-        debug << 'EmployeeType ' << employeeType << System.lineSeparator()
-        debug << 'JobTitle ' << jobTitle << System.lineSeparator()
-        debug << 'AHVNummer ' << ahvNummer << System.lineSeparator()
-        debug << 'FirstnameIT ' << firstNameIT << System.lineSeparator()
-        debug << 'LastnameIT ' << lastNameIT << System.lineSeparator()
+        debug << 'PersNr ' << persNr << '\n'
+        debug << 'BirthDate ' << birthDate << '\n'
+        debug << 'CostCenter ' << costCenter << '\n'
+        debug << 'Manager ' << manager << '\n'
+        debug << 'StartDate ' << startDate << '\n'
+        debug << 'EndDate ' << endDate << '\n'
+        debug << 'Company ' << company << '\n'
+        debug << 'LocationCode ' << locationCode << '\n'
+        debug << 'DepartmentCode ' << departmentCode << '\n'
+        debug << 'DepartmentName ' << departmentName << '\n'
+        debug << 'DepartmentNameShort ' << departmentNameShort << '\n'
+        debug << 'Lastname ' << lastName << '\n'
+        debug << 'Firstname ' << firstName << '\n'
+        debug << 'Gender ' << gender << '\n'
+        debug << 'NetworkAccess ' << networkAccess << '\n'
+        debug << 'Language ' << language << '\n'
+        debug << 'PersType ' << persType << '\n'
+        debug << 'EmployeeType ' << employeeType << '\n'
+        debug << 'JobTitle ' << jobTitle << '\n'
+        debug << 'AHVNummer ' << ahvNummer << '\n'
+        debug << 'FirstnameIT ' << firstNameIT << '\n'
+        debug << 'LastnameIT ' << lastNameIT << '\n'
 
         String xml = buildRecordXml([
             PersNr             : persNr,
@@ -276,8 +276,8 @@ String processPerPersonEntity(
             LastnameIT         : lastNameIT
         ])
 
-        debug << 'xmlResponse:' << System.lineSeparator()
-              << xml << System.lineSeparator()
+        debug << 'xmlResponse:' << '\n'
+              << xml << '\n'
 
         appendDebugLog(message, 'processPerPersonEntity', debug.toString())
         return xml
@@ -286,7 +286,7 @@ String processPerPersonEntity(
               << e.getClass().getName()
               << ': '
               << (e.getMessage() ?: '')
-              << System.lineSeparator()
+              << '\n'
 
         appendDebugLog(message, 'processPerPersonEntity', debug.toString())
         return ''
@@ -324,7 +324,7 @@ Map selectBestJobCandidate(List<Map> candidates, StringBuilder debug) {
         if (valueAsString(job.event) == '449') {
             debug << 'Skipping termination event 449 for job starting '
                   << valueAsString(job.startDate)
-                  << System.lineSeparator()
+                  << '\n'
             return
         }
 
@@ -333,7 +333,7 @@ Map selectBestJobCandidate(List<Map> candidates, StringBuilder debug) {
 
         if (!start || !end) {
             debug << 'Skipping job because startDate or endDate is invalid'
-                  << System.lineSeparator()
+                  << '\n'
             return
         }
 
@@ -415,14 +415,14 @@ Map selectPersonalSlice(
               << valueAsString(selected.endDate)
               << ', lastname='
               << valueAsString(selected.lastName)
-              << System.lineSeparator()
+              << '\n'
 
         return selected
     }
 
     debug << 'No PerPersonal slice valid on reference date '
           << referenceDate.format('yyyy-MM-dd')
-          << System.lineSeparator()
+          << '\n'
 
     /*
      * Robuster Fallback:
@@ -445,7 +445,7 @@ Map selectPersonalSlice(
               << valueAsString(fallback.startDate)
               << ', lastname='
               << valueAsString(fallback.lastName)
-              << System.lineSeparator()
+              << '\n'
 
         return fallback
     }
@@ -482,7 +482,7 @@ Map selectIt0036Slice(
               << valueAsString(selected.effectiveStartDate)
               << ' - '
               << valueAsString(selected.effectiveEndDate)
-              << System.lineSeparator()
+              << '\n'
 
         return selected
     }
@@ -734,8 +734,8 @@ void appendDebugLog(
     String current =
         (props.get('processDebugLog') ?: '').toString()
 
-    current += section + System.lineSeparator()
-    current += text + System.lineSeparator()
+    current += section + '\n'
+    current += text + '\n'
 
     message.setProperty('processDebugLog', current)
 }
