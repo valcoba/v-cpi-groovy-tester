@@ -26,6 +26,9 @@ public class RunConfig {
     /** Alias -> {user, password} fuer den SecureStore-Mock. */
     public Map<String, Map<String, String>> credentials = new LinkedHashMap<String, Map<String, String>>();
 
+    /** Value Mappings als CSV-Text, wie ihn die Integration Suite importiert. */
+    public java.util.List<String> valueMappings = new java.util.ArrayList<String>();
+
     /** Aufzurufende Methode; in CPI immer processData. */
     public String entryMethod = "processData";
 

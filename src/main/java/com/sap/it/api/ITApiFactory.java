@@ -30,4 +30,9 @@ public final class ITApiFactory {
     public static synchronized <T> T getService(Class<T> type, Object parameter) {
         return (T) SERVICES.get(type);
     }
+
+    /** Gleichwertig zu getService(..); in Scripten mit ValueMappingApi ist getApi(..) ueblich. */
+    public static <T> T getApi(Class<T> type, Object parameter) {
+        return getService(type, parameter);
+    }
 }

@@ -1,0 +1,6 @@
+# Same line endings on every operating system. The test data is compared byte
+# by byte, so a checkout that converts to CRLF would change the results.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary

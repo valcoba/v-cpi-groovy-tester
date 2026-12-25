@@ -1,0 +1,5 @@
+# Same runtime defaults as SAP Cloud Integration, on every operating system.
+# Without these, Windows would use CRLF and its local code page, and scripts
+# would produce different output than on the tenant.
+-Dfile.encoding=UTF-8
+-Dline.separator="\n"

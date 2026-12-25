@@ -18,7 +18,8 @@ import java.util.Map;
  *   "messageLogEnabled": true,
  *   "headers":    { "SapAuthenticatedUserName": "S00001" },
  *   "properties": { "debugLoggingEnabled": "true", "processDebugLog": "" },
- *   "credentials":{ "MeinAlias": { "user": "u", "password": "p" } }
+ *   "credentials":{ "MeinAlias": { "user": "u", "password": "p" } },
+ *   "valueMappings": [ "value-mapping.csv" ]
  * }
  *
  * Pfadangaben sind relativ zum Speicherort der config.json.
@@ -65,6 +66,16 @@ public final class TestCaseConfig {
                 credential.put("password", Json.stringAt(value, "password", ""));
             }
             config.runConfig.credentials.put(entry.getKey(), credential);
+        }
+        Object valueMappings = raw.get("valueMappings");
+        if (valueMappings instanceof String) {
+            valueMappings = java.util.Collections.singletonList(valueMappings);
+        }
+        if (valueMappings instanceof java.util.List) {
+            for (Object file : (java.util.List<Object>) valueMappings) {
+                config.runConfig.valueMappings.add(
+                        Files.readString(base.resolve(String.valueOf(file)).normalize(), StandardCharsets.UTF_8));
+            }
         }
         return config;
     }

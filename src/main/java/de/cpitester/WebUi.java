@@ -291,6 +291,8 @@ public final class WebUi {
                     config.credentials.put(entry.getKey(), credential);
                 }
 
+                config.valueMappings.add(Json.stringAt(request, "valueMappings", ""));
+
                 RunResult result = new ScriptRunner().run(config);
 
                 List<Object> attachments = new ArrayList<Object>();

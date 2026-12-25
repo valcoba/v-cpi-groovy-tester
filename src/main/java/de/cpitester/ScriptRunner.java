@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.sap.gateway.ip.core.customdev.util.Message;
 import com.sap.it.api.ITApiFactory;
+import com.sap.it.api.mapping.ValueMappingApi;
 import com.sap.it.api.msglog.MessageLog;
 import com.sap.it.api.msglog.factory.MessageLogFactory;
 import com.sap.it.api.securestore.SecureStoreService;
@@ -49,6 +50,12 @@ public class ScriptRunner {
         }
         ITApiFactory.reset();
         ITApiFactory.registerService(SecureStoreService.class, secureStore);
+
+        ValueMappingApi valueMapping = new ValueMappingApi();
+        for (String csv : config.valueMappings) {
+            valueMapping.addCsv(csv);
+        }
+        ITApiFactory.registerService(ValueMappingApi.class, valueMapping);
 
         TraceRecorder.ConsoleBuffer consoleBuffer = new TraceRecorder.ConsoleBuffer();
         TraceRecorder recorder = null;

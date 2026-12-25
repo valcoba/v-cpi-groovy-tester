@@ -123,7 +123,13 @@ public final class Cli {
             runConfig.body = Files.readString(testCase.bodyFile, charset);
         }
 
-        RunResult result = new ScriptRunner().run(runConfig);
+        RunResult result;
+        try {
+            result = new ScriptRunner().run(runConfig);
+        } catch (IllegalArgumentException e) {   // z.B. fehlerhafte Value-Mapping-Datei
+            System.err.println(e.getMessage());
+            return 2;
+        }
 
         if (outDir == null && outFile == null) {
             outDir = Paths.get("out");
@@ -250,7 +256,7 @@ public final class Cli {
                 "Optionen fuer 'run':",
                 "  -s, --script <datei>    Groovy-Script (Pflicht, falls nicht in der config.json)",
                 "  -b, --body <datei>      Eingabedatei fuer den Message-Body (XML/JSON/Text)",
-                "  -c, --config <datei>    config.json mit headers/properties/credentials",
+                "  -c, --config <datei>    config.json mit headers/properties/credentials/valueMappings",
                 "  -o, --out <datei>       Ausgabe-Body zusaetzlich unter diesem Pfad ablegen",
                 "  -d, --outdir <ordner>   Ausgabeordner (Default: out)",
                 "  -p, --property k=v      Einzelne Property setzen/ueberschreiben (mehrfach moeglich)",

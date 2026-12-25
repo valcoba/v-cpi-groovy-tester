@@ -1,5 +1,6 @@
 # CPI Groovy Tester
 
+[![Build](https://github.com/valcoba/v-cpi-groovy-tester/actions/workflows/ci.yml/badge.svg)](https://github.com/valcoba/v-cpi-groovy-tester/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Java 17+](https://img.shields.io/badge/Java-17%2B-orange.svg)](#voraussetzungen)
 
@@ -36,6 +37,16 @@ Eine vollständige, nach Bereichen sortierte Auflistung aller Funktionen steht
 in **[FEATURES.de.md](FEATURES.de.md)**. Dieses README erklärt das Wie, jene
 Datei zeigt das Was.
 
+![Weboberfläche: links das Script, rechts das Value Mapping, darunter das Ergebnis](docs/screenshot.png)
+
+## Schnellstart
+
+1. Java 17 oder neuer installieren.
+2. ZIP aus dem [aktuellen Release](https://github.com/valcoba/v-cpi-groovy-tester/releases/latest) laden und entpacken.
+3. `ui.bat` (Windows) oder `./ui.sh` (macOS/Linux) starten. Der Browser öffnet sich von selbst.
+
+Maven braucht nur, wer selbst bauen möchte.
+
 ## Inhalt
 
 - [Voraussetzungen](#voraussetzungen)
@@ -58,7 +69,7 @@ Datei zeigt das Was.
 ## Voraussetzungen
 
 - JDK 17 oder neuer
-- Maven 3.8+
+- Maven 3.8+ (nur zum Selbstbauen, nicht für das ZIP)
 - macOS, Linux oder Windows
 
 Die Java-Anwendung selbst ist vollständig plattformneutral. Jeder Befehl
@@ -347,7 +358,8 @@ Netzen erlauben.
 
   "headers":    { "SapAuthenticatedUserName": "S0001234567" },
   "properties": { "debugLoggingEnabled": "true", "processDebugLog": "" },
-  "credentials":{ "MeinAlias": { "user": "u", "password": "p" } }
+  "credentials":{ "MeinAlias": { "user": "u", "password": "p" } },
+  "valueMappings": [ "value-mapping.csv" ]   // relativ zur config.json
 }
 ```
 
@@ -378,6 +390,7 @@ Testdatei zeigt, steht in [`examples/README.md`](examples/README.md)
 | `com.sap.it.api.msglog.MessageLog` | zeichnet Attachments, Custom-Header-Properties und typisierte Properties auf |
 | `com.sap.it.api.msglog.factory.MessageLogFactory` | Binding-Variable `messageLogFactory` |
 | `com.sap.it.api.ITApiFactory` + `SecureStoreService` | liefert Credentials aus dem Abschnitt `credentials` der Konfiguration |
+| `com.sap.it.api.ITApiFactory` + `ValueMappingApi` | liefert Werte aus CSV-Dateien im Importformat der Integration Suite oder aus dem Tab Value Mappings der Oberfläche |
 
 Zusätzlich im Klassenpfad, wie in CPI: `groovy-json`, `groovy-xml`,
 `groovy-sql`, `groovy-templates`, `json-lib` (`net.sf.json.*`),
@@ -441,6 +454,9 @@ nächstliegende Variante für alte Scripte.
   Verschmelzen in ein JAR überlebt nur eine davon, und dann fehlt z.B.
   `Date.parse(..)` klammheimlich. Deshalb schlankes JAR + `lib/`-Ordner über
   den Manifest-Classpath.
+- **Zeilenenden und Zeichensatz** sind auf jedem Betriebssystem fest auf LF
+  und UTF-8 eingestellt (`jvm.options`). Ein Script liefert unter Windows also
+  dasselbe Ergebnis wie unter macOS oder Linux.
 - Kein Camel-Exchange, kein Adapter-, Partner- oder Datastore-Kontext.
 
 ## Projektstruktur
@@ -466,6 +482,11 @@ src/main/resources/ui/      Weboberfläche (eine geschlossene HTML-Datei)
 Issues und Pull Requests sind willkommen — siehe
 [CONTRIBUTING.md](CONTRIBUTING.md) für das Entwicklungs-Setup, wie die
 v1-/v2-Message-Nachbauten zusammenhängen und wie eine UI-Sprache ergänzt wird.
+
+## Passt dazu
+
+- [Valcoba Integration Kit](https://github.com/valcoba/valcoba-integration-kit):
+  Logging und Mail-Alerting für die SAP Cloud Integration, kostenlos und Open Source.
 
 ## Sicherheit
 

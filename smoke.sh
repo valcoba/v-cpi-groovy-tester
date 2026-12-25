@@ -108,13 +108,15 @@ all_cases() {
                  --script examples/PerPersonToXml_v2.groovy \
                  --body "examples/PerPerson_$fixture.json"
     done
+    run_case value-mapping --config examples/config-value-mapping.json
 }
 
 if [ "$PROFILES" -eq 1 ]; then
     for profile in groovy4 groovy3; do
         echo "== Profil $profile =="
-        if ! ./build.sh -P"$profile" >/dev/null; then
+        if ! ./build.sh -P"$profile" >"$WORK/build.log" 2>&1; then
             echo "  Build fehlgeschlagen"
+            tail -n 20 "$WORK/build.log"
             exit 2
         fi
         all_cases

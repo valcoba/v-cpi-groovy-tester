@@ -109,6 +109,9 @@ set "LABEL=perperson-v1-hiring_not_completed"
 call :run_case --config examples\config.json --script examples\PerPersonToXml.groovy --body examples\PerPerson_hiring_not_completed.json
 set "LABEL=perperson-v2-hiring_not_completed"
 call :run_case --config examples\config.json --script examples\PerPersonToXml_v2.groovy --body examples\PerPerson_hiring_not_completed.json
+
+set "LABEL=value-mapping"
+call :run_case --config examples\config-value-mapping.json
 goto :eof
 
 rem Bezeichnung des Falls steht in LABEL, die Argumente fuer run.bat kommen als %*
